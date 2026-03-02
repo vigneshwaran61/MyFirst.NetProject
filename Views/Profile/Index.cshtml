@@ -1,0 +1,282 @@
+@{
+    Layout = "profileLayout";
+}
+@model ProfileMainModel;
+
+
+
+<p>Greetings @ViewBag.greeting good  to see  you again!</p>
+    @if(TempData["sent"] != null){
+         <div class="alert alert-success alert-dismissible fade show">
+            
+            @TempData["sent"]
+
+        </div>
+    }
+    @if(TempData["verified"] != null){
+         <div class="alert alert-success alert-dismissible fade show">
+            
+            @TempData["verified"]
+
+        </div>
+
+
+
+    }
+    @* <p>dxcfgvbhnj @Context.Session.GetString("status")</p> *@
+    <div class="container mt-4">
+        <div class="row align-items-center">
+            <div class="col-12 col-md-6 text-center mb-3 mb-md-6">
+
+            @if(!String.IsNullOrEmpty(@Model.Profile.Imagepath)){
+                
+                <img src=@Model.Profile.Imagepath  class="image-fluiud rounded shadow" style="max-height: 400px ; object-fit:cover;"/>
+            }
+            else{
+                <p class="text-muted"> no profile image uploaded</p>
+
+                <img id="preview" width="300px" height="300px" />
+            
+            <form asp-action="Uploadimg" method="post" enctype="multipart/form-data">
+            @Html.AntiForgeryToken()
+            <input type="file" id="imageInput" asp-for="image" class=" form-control"  accept=".jpeg, .jpg, .png"/>
+            <img id="preview" />
+            <span asp-validation-for="image" style="color: red;">
+
+    </span>
+            <button class="btn btn-primary w-100"> upload</button>
+
+            </form>
+
+            }
+        </div>
+        <div class="col-12 col-md-6">
+            <div id="UpdateTrigger" class="card p-4 shadow-sm">
+                <h5 class="text-center mb-3">BASIC USER DETAILS</h5>
+                <P ><strong>Username:</strong> @Model.Profile.Username
+                </P>
+                <P><strong>Firstname:</strong> @Model.Profile.Firstname <button  id="fname"  class="btn btn-primary">Edit 
+                    &#9999;
+                </button>
+
+                </P>
+                <P><strong>Lastname:</strong> @Model.Profile.Lastname <button  id="lastname"  class="btn btn-primary">Edit 
+                    &#9999;
+                </button>
+
+                </P>
+                <P><strong>Email:</strong> @Model.Profile.Email <button  id="email" class="btn btn-primary">Edit 
+                    &#9999;
+                </button>
+
+                </P>
+                @if(Model.Profile.MobileNumber != null){
+                    <P><strong>Mobile Number <span style="color: green;">&#10003; Verified
+
+                    </span>:</strong> @Model.Profile.MobileNumber
+
+                </P>
+                }
+
+
+        </div>
+        @if(Model.Profile.MobileNumber ==null){
+
+
+        <div class="col-12 col-md-6">
+            <div class="card p-4 shadow-sm">
+                <h5 class="text-center mb-3">Wanna Add Mobile nummber?</h5>
+
+        @if(Context.Session.GetString("status")=="no"){
+            
+        <form asp-action="Addmobile" method="post">
+        <input type="text" asp-for="Profile.MobileNumber" placeholder="Mobile number" />
+        <button class="btn btn-primary" type="submit">Send OTP</button>
+        
+
+    </form>
+        }
+        @if(Context.Session.GetString("status")=="yes"){
+            <form >
+        <button type="button" onclick="ShowOtpPopup()" class="btn btn-primary">verify</button>
+        </form>
+            
+        }
+
+        </div>
+        </div>
+        }
+
+    </div>
+
+    <div class="d-flex text text-center">
+
+    <a asp-controller="Profile" asp-action="APITansil" class="btn btn-primary"> Click me for some fun</a>
+    @if(Model.Response!=null){
+
+
+
+        foreach(var items in Model.Response){
+
+            <div class="container">
+    <div class="row">
+        <div class="col">
+    <div class="col-3"><span style="color:blue"> userid :</span>@items.userid</div>
+    <div class="col-3"><span style="color:blue">id :</span>@items.id</div>
+    <div class="col-3"><span style="color:blue">title :</span>@items.title</div>
+    <div class="col-3"><span style="color:blue">body :</span>@items.body</div>
+
+
+        </div>
+    </div>
+</div>
+
+    
+
+        }
+
+
+    }
+
+    <a asp-asp-controller="Profile" asp-action="PDFGeneration" class="btn btn-primary text text-center"> download your account details here!</a>
+
+    
+    
+    </div>
+
+    <a asp-controller="Profile" asp-action="APIPosts" class="btn btn-primary"> click me to post the legacy</a>
+
+    @section Scripts{
+        <script>
+            $("#imageInput").on("change", function (event) {
+            var file = event.target.files[0];
+
+            if (file) {
+            var reader = new FileReader();
+
+            reader.onload = function (e) {
+            $("#preview").attr("src", e.target.result);
+            };
+
+            reader.readAsDataURL(file);
+            }
+            });
+            </script>
+
+
+        @if(TempData["Loginsuccess"] !=null){
+    <script>
+        Swal.fire({
+            title : 'Login Successful!',
+            text : 'Welcome back @User.Identity.Name',
+            icon : 'success',
+            confirmButtonText:'Continue'
+
+        });
+    </script>
+}
+        <Script>
+
+            /////UpadteTriggers- UPDATE WINDOW.
+
+
+            document.getElementById("UpdateTrigger").addEventListener("click",showUpadteWindow);
+        function showUpadteWindow(element){
+    Swal.fire({
+        title: 'Edit '+element.target.id,
+        input: 'text',
+        inputPlaceholder: 'Enter your '+element.target.id,
+        showCancelButton: true,
+        confirmButtonText: 'change!',
+        showLoaderOnConfirm: true,
+        preConfirm: (detail) => {
+            return fetch('/Profile/Edit', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    Detail: detail,
+                    Column : element.target.id
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (!data.success) {
+                    throw new Error(data.message);
+                }
+                return data;
+            })
+            .catch(error => {
+                Swal.showValidationMessage(`Error: ${error.message}`);
+            });
+        }
+    }).then((result) => {
+        if (result.isConfirmed) {
+            Swal.fire({
+                title: 'successfully changed!',
+                text: 'Your '+ element.target.id+' has changed!',
+                icon: 'success'
+            });
+            
+        }
+    });
+}
+
+
+            ///OTP-VERIFY WINDOW
+
+          function ShowOtpPopup() {
+    Swal.fire({
+        title: 'Enter OTP',
+        input: 'text',
+        inputAttributes: {
+            maxlength: 6
+        },
+        inputPlaceholder: 'Enter 6-digit OTP',
+        showCancelButton: true,
+        confirmButtonText: 'Verify',
+        showLoaderOnConfirm: true,
+        preConfirm: (otp) => {
+            return fetch('/Profile/VerifyOtp', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded'
+                },
+                body: 'otp=' + otp
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (!data.success) {
+                    throw new Error(data.message);
+                }
+            })
+            .catch(error => {
+                Swal.showValidationMessage(`Error: ${error.message}`);
+            });
+        }
+    }).then((result) => {
+        if (result.isConfirmed) {
+            Swal.fire({
+                title: 'Verified!',
+                text: 'OTP Successfully Verified!',
+                icon: 'success'
+            });
+        }
+    });
+}
+
+
+fetch('https://mp3b2881b64cfa31b337.free.beeceptor.com/Tansil')
+  .then(res => res.json())
+  .then(users => {
+    console.log(users);
+
+      var user1 = users.find(user => user.name ==="Mountain Lake");
+      console.log(user1.id);
+    })
+
+        </Script>
+
+    }
+    

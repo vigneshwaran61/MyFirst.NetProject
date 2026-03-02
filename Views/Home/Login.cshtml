@@ -1,0 +1,48 @@
+@using wahab.models
+@model LoginModel
+
+
+@{
+    ViewData["Title"] = "Login";
+}
+ <div class="container mt-5">
+ <div class="row align-items-center">
+<div class="col-12 col-md-6 text-center mb-3 mb-md-6">
+    <h1 class="display-4" style="color:blue;">Login</h1>
+    @if (TempData["success"]!=null){
+        <div class="alert alert-success alert-dismissible fade show">
+            
+            @TempData["success"]
+
+        </div>
+    }
+    <form  asp-controller="Home" asp-action="Login" method="post">
+         <input type="text" asp-for="Username"class="form-control" placeholder="username" /><br />
+         <span asp-validation-for="Username" style="color:red">
+             </span>
+             <input  class= "form-control" type="email" name="Email" placeholder="Email" /><br />
+         <input class="form-control" type="text" asp-for="Password" placeholder="Password" /><br />
+         <span asp-validation-for="Password" style="color:red">
+             </span>
+
+         
+           <div style="front-weight:bold; letter-spacing:3px">
+                @ViewBag.Captcha
+           </div>
+             <input class="form-control"`q type="text" asp-for="UCaptcha" placeholder="Enter captcha" /><br />
+             <span asp-validation-for="UCaptcha" style="color:red">
+             </span>
+            
+             <button class="btn btn-Primary Transition" style="border-radius: 20,20,20%;" type="submit">Login</button>
+
+            
+    </form>
+</div>
+<div class="col-12 col-md-6">
+    <div class="justify-text-center">
+   
+    </div>
+
+    </div>
+</div>
+</div>

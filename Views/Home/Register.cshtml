@@ -1,0 +1,54 @@
+@using wahab.models
+@model RegisterModel
+
+
+@{
+    ViewData["Title"] = "Register";
+}
+<div class="text-center">
+    <h1 class="display-4">Register Below</h1>
+    <form asp-action="Register" method="post">
+        <input class="form-control" type="text" asp-for="Fname" placeholder="Firstname" /><br />
+        
+        <input class="form-control" type="text" name="midname" placeholder="Midlename" /><br />
+        <input class="form-control" type="text" asp-for="Lname" placeholder="Lastname" /><br />
+        
+         <input class="form-control" type="text" asp-for="Username" placeholder="username" /><br />
+          <span asp-validation-for="Username" class="text-danger" style="color:red">
+             </span><br />
+         
+         <input class="form-control" type="text" asp-for="Password" placeholder="Password" /><br />
+         
+          <input class="form-control" type="text" asp-for="Cpassword" placeholder="confirm password" /><br />
+          
+           <input class="form-control" type="email" name="Email" placeholder="Email" /><br />
+           <div style="front-weight:bold; letter-spacing:3px">
+                @ViewBag.Captcha
+           </div>
+             <input  class="form-control" type="text" asp-for="UCaptcha" placeholder="Enter captcha" /><br />
+             
+             <button type="submit" class="btn btn-primary transition">Register</button>
+    
+
+             
+    </form>
+   
+    <div>
+         <span asp-validation-for="Fname" class="text-danger" style="color:red">
+            </span><br />
+
+            <span asp-validation-for="Lname" class="text-danger" style="color:red">
+             </span><br />
+             <span asp-validation-for="Username" class="text-danger" style="color:red">
+             </span><br />
+             <span asp-validation-for="Password" class="text-danger" style="color:red">
+             </span><br />
+              <span asp-validation-for="Cpassword" class="text-danger" style="color:red">
+             </span><br />
+             <span asp-validation-for="UCaptcha" class="text-danger" style="color:red">
+             </span>
+    </div>
+</div>
+ @section Scripts{
+        <partial name="_ValidationScriptsPartial" />;
+    }
